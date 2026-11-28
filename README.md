@@ -4,6 +4,19 @@
 
 An installable web app for organizing software development and cybersecurity studies. The original frontend was preserved and integrated with a Flask backend that provides authentication, a database and per-user private storage.
 
+## Screenshots
+
+> The interface is currently in Portuguese.
+
+<p>
+  <img src="docs/screenshots/login.png" alt="Login screen" width="48%">
+  <img src="docs/screenshots/register.png" alt="Sign-up screen" width="48%">
+</p>
+<p>
+  <img src="docs/screenshots/workspace.png" alt="Workspace with daily routine and 12-month roadmap" width="48%">
+  <img src="docs/screenshots/tasks.png" alt="Task management screen" width="48%">
+</p>
+
 ## Features
 
 - 12-month roadmap, daily routine and progress tracking.
@@ -18,6 +31,26 @@ An installable web app for organizing software development and cybersecurity stu
 - Automatic migration of old `localStorage` progress to the first authenticated account.
 - Installable PWA; the service worker caches only public icons and never caches authenticated pages or API responses.
 - Additional task management with owner-based authorization.
+
+## Tech stack
+
+- **Backend:** Python and Flask.
+- **Database:** SQLite by default; the database is configurable through `DATABASE_URL`.
+- **Frontend:** HTML, CSS and JavaScript, served as Flask templates and static files.
+- **PWA:** web app manifest and service worker.
+- **Tests:** pytest.
+- **Production server (documented):** Gunicorn behind an HTTPS proxy.
+
+## Technical decisions
+
+- **Password hashing with scrypt.** Passwords are never stored in plain text; only the hash is saved.
+- **Per-account data isolation.** Each account has its own row in `user_states`, identified by `user_id`, and one account's progress is never returned to another.
+- **CSRF protection on the authenticated API.** The state API only accepts requests that carry a valid token.
+- **Restricted API input.** The API accepts only the state fields the roadmap uses and limits the size of each update.
+- **Login rate limiting with hashed IPs.** Brute-force attempts are slowed down, and the raw IP address is not stored.
+- **Service worker that never caches private data.** Only public icons are cached, so authenticated pages and API responses cannot be served from cache to the wrong person.
+- **Secrets outside the code.** `SECRET_KEY` comes from the environment, `.env` is ignored by Git and `.env.example` documents the variables.
+- **Local copy for connection drops.** Changes made offline are kept in the user's local storage and synced when the connection returns; the server database remains the primary source.
 
 ## Requirements
 
@@ -92,6 +125,8 @@ app/
     login.html
     register.html
     roadmap.html
+docs/
+  screenshots/
 tests/
   test_app.py
 instance/             # created at runtime; do not commit
@@ -108,3 +143,7 @@ Local storage is used as a temporary per-user copy and as support during a conne
 ## Note on question generation
 
 The original dynamic question generator relied on an API available only inside the Claude environment. That external integration is not part of this installation; the questions and labs already included remain available.
+
+## License
+
+Released under the [MIT License](LICENSE).

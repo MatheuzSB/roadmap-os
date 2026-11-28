@@ -4,6 +4,19 @@
 
 Aplicación web instalable para organizar estudios de desarrollo de software y ciberseguridad. El frontend original se conservó y se integró con un backend Flask que ofrece autenticación, base de datos y almacenamiento privado por usuario.
 
+## Capturas de pantalla
+
+> La interfaz está actualmente en portugués.
+
+<p>
+  <img src="docs/screenshots/login.png" alt="Pantalla de inicio de sesión" width="48%">
+  <img src="docs/screenshots/register.png" alt="Pantalla de registro" width="48%">
+</p>
+<p>
+  <img src="docs/screenshots/workspace.png" alt="Espacio de trabajo con rutina diaria y roadmap de 12 meses" width="48%">
+  <img src="docs/screenshots/tasks.png" alt="Pantalla de gestión de tareas" width="48%">
+</p>
+
 ## Funcionalidades
 
 - Roadmap de 12 meses, rutina diaria y seguimiento del progreso.
@@ -18,6 +31,26 @@ Aplicación web instalable para organizar estudios de desarrollo de software y c
 - Migración automática del progreso antiguo de `localStorage` a la primera cuenta autenticada.
 - PWA instalable; el service worker almacena solo íconos públicos y nunca guarda páginas autenticadas ni respuestas de la API.
 - Gestión adicional de tareas con autorización por propietario.
+
+## Tecnologías
+
+- **Backend:** Python y Flask.
+- **Base de datos:** SQLite por defecto; la base de datos se configura con `DATABASE_URL`.
+- **Frontend:** HTML, CSS y JavaScript, servidos como plantillas y archivos estáticos de Flask.
+- **PWA:** web app manifest y service worker.
+- **Pruebas:** pytest.
+- **Servidor de producción (documentado):** Gunicorn detrás de un proxy HTTPS.
+
+## Decisiones técnicas
+
+- **Hash de contraseñas con scrypt.** Las contraseñas nunca se guardan en texto plano; solo se almacena el hash.
+- **Aislamiento de datos por cuenta.** Cada cuenta tiene su propia fila en `user_states`, identificada por `user_id`, y el progreso de una cuenta nunca se devuelve a otra.
+- **Protección CSRF en la API autenticada.** La API de estado solo acepta solicitudes con un token válido.
+- **Entrada de la API restringida.** La API acepta solo los campos de estado que usa el roadmap y limita el tamaño de cada actualización.
+- **Límite de intentos de inicio de sesión con IP en hash.** Los intentos de fuerza bruta se ralentizan y la dirección IP original no se almacena.
+- **Service worker que nunca guarda datos privados.** Solo los íconos públicos entran en la caché, de modo que las páginas autenticadas y las respuestas de la API no pueden servirse desde la caché a la persona equivocada.
+- **Secretos fuera del código.** `SECRET_KEY` proviene del entorno, `.env` está ignorado por Git y `.env.example` documenta las variables.
+- **Copia local para caídas de conexión.** Los cambios hechos sin conexión se guardan en el almacenamiento local del usuario y se sincronizan cuando vuelve la conexión; la base de datos del servidor sigue siendo la fuente principal.
 
 ## Requisitos
 
@@ -92,6 +125,8 @@ app/
     login.html
     register.html
     roadmap.html
+docs/
+  screenshots/
 tests/
   test_app.py
 instance/             # se crea en ejecución; no versionar
@@ -108,3 +143,7 @@ El almacenamiento local se usa como copia temporal por usuario y como apoyo dura
 ## Nota sobre la generación de preguntas
 
 El generador dinámico original dependía de una API disponible solo dentro del entorno de Claude. Esa integración externa no forma parte de esta instalación; las preguntas y los laboratorios ya incluidos siguen disponibles.
+
+## Licencia
+
+Distribuido bajo la [Licencia MIT](LICENSE).
