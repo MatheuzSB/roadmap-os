@@ -1,38 +1,46 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Cadastro | Roadmap OS</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0713">
+  <title>Criar conta | Roadmap OS</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b0713;--panel:#171025;--line:#302541;--text:#f2edf9;--muted:#aaa0bd;--accent:#c026d3}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at top,#28143b,var(--bg) 58%);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+    main{width:min(100%,440px);padding:28px;border:1px solid var(--line);border-radius:18px;background:var(--panel);box-shadow:0 20px 70px #0006}
+    h1{margin:0;font-size:24px}h2{margin:6px 0 22px;font-size:15px;color:var(--muted);font-weight:500}
+    label{display:block;margin:13px 0 6px;font-size:13px;color:var(--muted)}
+    input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font:inherit}
+    button{width:100%;margin-top:20px;padding:12px;border:0;border-radius:9px;background:var(--accent);color:white;font:inherit;font-weight:650;cursor:pointer}
+    a{color:#e879f9}.foot{margin:20px 0 0;text-align:center;font-size:13px;color:var(--muted)}
+    .message{padding:10px 12px;margin:8px 0;border:1px solid #854d0e;border-radius:9px;background:#78350f33;color:#fde68a;font-size:13px}
+    .brand{display:inline-block;margin-bottom:12px;padding:3px 9px;border-radius:99px;background:#86198f55;color:#f0abfc;font-size:11px}
+    .hint{font-size:12px;color:var(--muted);margin:6px 0}
+  </style>
 </head>
 <body>
-    <h1>Roadmap OS</h1>
-    <h2>Criar conta</h2>
-
-    {% with messages = get_flashed_messages() %}
-        {% for message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
-
-    <form method="POST">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-        <label>Nome de usuário</label>
-        <input type="text" name="username" maxlength="80" required>
-
-        <label>E-mail</label>
-        <input type="email" name="email" required>
-
-        <label>Senha (mínimo 12 caracteres)</label>
-        <input type="password" name="password" minlength="12" required>
-
-        <label>Confirme sua senha</label>
-        <input type="password" name="confirmation" minlength="12" required>
-
-        <button type="submit">Cadastrar</button>
-    </form>
-
-    <p>Já tem conta? <a href="{{ url_for('main.login') }}">Entrar</a></p>
+<main>
+  <span class="brand">DEV · CYBERSECURITY</span>
+  <h1>Roadmap OS</h1>
+  <h2>Crie sua conta para manter seu progresso privado e sincronizado.</h2>
+  {% with messages = get_flashed_messages() %}
+    {% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}
+  {% endwith %}
+  <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="username">Nome de usuário</label>
+    <input id="username" type="text" name="username" autocomplete="username" maxlength="80" required>
+    <label for="email">E-mail</label>
+    <input id="email" type="email" name="email" autocomplete="email" maxlength="120" required>
+    <label for="password">Senha</label>
+    <input id="password" type="password" name="password" autocomplete="new-password" minlength="12" required>
+    <p class="hint">Use pelo menos 12 caracteres. Não reutilize a senha de outros serviços.</p>
+    <label for="confirmation">Confirme a senha</label>
+    <input id="confirmation" type="password" name="confirmation" autocomplete="new-password" minlength="12" required>
+    <button type="submit">Criar conta</button>
+  </form>
+  <p class="foot">Já tem conta? <a href="{{ url_for('main.login') }}">Entrar</a></p>
+</main>
 </body>
 </html>

@@ -1,34 +1,36 @@
-# Segredos
+# Segredos e configuração local
 .env
 .env.*
 !.env.example
 
-# Dependencias
-node_modules/
+# Dependências e ambientes
 .venv/
 venv/
+env/
+node_modules/
+
+# Banco de dados e dados privados
+instance/
+*.db
+*.sqlite
+*.sqlite3
 
 # Builds e testes
 dist/
 build/
 coverage/
+htmlcov/
+.pytest_cache/
 __pycache__/
 *.py[cod]
-.pytest_cache/
 
-# Editores
+# Editores e sistema
 .vscode/
 .idea/
-
-# Sistema
 .DS_Store
 Thumbs.db
 
-# Temporarios
+# Temporários
 *.log
 *.bak
 *.tmp
-
-# Banco de dados e arquivos locais
-instance/
-.env

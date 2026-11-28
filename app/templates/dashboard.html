@@ -1,74 +1,38 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard | Roadmap OS</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tarefas | Roadmap OS</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b0713;--panel:#171025;--line:#302541;--text:#f2edf9;--muted:#aaa0bd;--accent:#c026d3}
+    *{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}
+    main{max-width:760px;margin:auto}a{color:#e879f9}.card{padding:16px;margin:12px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+    input,textarea{display:block;width:100%;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+    button{padding:9px 13px;border:0;border-radius:8px;background:var(--accent);color:white;cursor:pointer;font:inherit}
+    .inline{display:inline-block;margin:4px 5px 4px 0}.muted{color:var(--muted)}header{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+  </style>
 </head>
-<body>
-    <h1>Roadmap OS</h1>
-
-    <h2>Olá, {{ current_user.username }}!</h2>
-
-    {% with messages = get_flashed_messages() %}
-        {% for message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
-
-    <h3>Nova tarefa</h3>
-
-    <form method="POST" action="{{ url_for('main.create_task') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-        <input type="text" name="title" maxlength="150"
-               placeholder="Título da tarefa" required>
-
-        <textarea name="description"
-                  placeholder="Descrição"></textarea>
-
-        <button type="submit">Adicionar</button>
-    </form>
-
-    <h3>Minhas tarefas</h3>
-
-    {% for task in tasks %}
-        <article>
-            <h4>
-                {% if task.completed %}
-                    <del>{{ task.title }}</del>
-                {% else %}
-                    {{ task.title }}
-                {% endif %}
-            </h4>
-
-            <p>{{ task.description }}</p>
-
-            <form method="POST"
-                  action="{{ url_for('main.toggle_task', task_id=task.id) }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit">
-                    {% if task.completed %}Reabrir{% else %}Concluir{% endif %}
-                </button>
-            </form>
-            <form method="GET"
-                  action="{{ url_for('main.edit_task', task_id=task.id) }}">
-                <button type="submit">Editar</button>
-            </form>
-  
-            <form method="POST"
-                  action="{{ url_for('main.delete_task', task_id=task.id) }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit">Excluir</button>
-            </form>
-        </article>
-    {% else %}
-        <p>Você ainda não possui tarefas.</p>
-    {% endfor %}
-
-    <form method="POST" action="{{ url_for('main.logout') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit">Sair</button>
-    </form>
-</body>
-</html>
+<body><main>
+<header><div><h1>Minhas tarefas</h1><p class="muted">Olá, {{ current_user.username }}.</p></div><a href="{{ url_for('main.workspace') }}">Voltar ao roadmap</a></header>
+{% with messages = get_flashed_messages() %}{% for message in messages %}<p>{{ message }}</p>{% endfor %}{% endwith %}
+<section class="card">
+  <h2>Nova tarefa</h2>
+  <form method="POST" action="{{ url_for('main.create_task') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="text" name="title" maxlength="150" placeholder="Título da tarefa" required>
+    <textarea name="description" maxlength="2000" placeholder="Descrição"></textarea>
+    <button type="submit">Adicionar tarefa</button>
+  </form>
+</section>
+{% for task in tasks %}
+<article class="card">
+  <h3>{% if task.completed %}<del>{{ task.title }}</del>{% else %}{{ task.title }}{% endif %}</h3>
+  {% if task.description %}<p class="muted">{{ task.description }}</p>{% endif %}
+  <form class="inline" method="POST" action="{{ url_for('main.toggle_task', task_id=task.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">{% if task.completed %}Reabrir{% else %}Concluir{% endif %}</button></form>
+  <a class="inline" href="{{ url_for('main.edit_task', task_id=task.id) }}">Editar</a>
+  <form class="inline" method="POST" action="{{ url_for('main.delete_task', task_id=task.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Excluir</button></form>
+</article>
+{% else %}<p class="muted">Você ainda não possui tarefas.</p>{% endfor %}
+<form method="POST" action="{{ url_for('main.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Sair da conta</button></form>
+</main></body></html>

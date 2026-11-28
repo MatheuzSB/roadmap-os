@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="{{ url_for('main.manifest') }}">
 <meta name="theme-color" content="#a21caf">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<link rel="icon" href="{{ url_for('static', filename='icon-192.png') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}">
 <title>Roadmap OS — Dev & Cibersegurança</title>
 <style>
 :root{--bg:#f6f4fb;--pn:#fff;--rs:#efeaf8;--ln:#ddd5ee;--tx:#1b1530;--mu:#6b6384;--mg:#a21caf;--cy:#0e7490;--gr:#15803d;--am:#b45309;--rd:#be123c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -41,12 +42,23 @@ textarea,input[type=date]{width:100%;background:var(--bg);color:var(--tx);border
 .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 10px;background:var(--rs);color:var(--tx);border:1px solid var(--ln);border-radius:8px;cursor:pointer;font:inherit;font-size:13px}
 a{color:var(--cy)}
 .opt.ok{border-color:var(--gr)}.opt.bad{border-color:var(--rd)}
+
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.topbar .sub{margin-bottom:0}
+.account{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mu)}
+.account a{font-weight:600}
+.account form{margin:0}
+.account button{border:1px solid var(--ln);background:var(--pn);color:var(--tx);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit}
+.sync-status{font-size:11px;color:var(--mu);min-height:16px;margin:0 0 8px}
 </style>
 </head>
 <body>
 <main>
-<h1>Roadmap OS <span class="tag">12 meses</span></h1>
-<p class="sub">Desenvolvimento de software + cibersegurança · seu progresso fica salvo neste navegador</p>
+<header class="topbar">
+  <div><h1>Roadmap OS <span class="tag">12 meses</span></h1><p class="sub">Desenvolvimento de software + cibersegurança · dados privados da sua conta</p></div>
+  <div class="account"><span>Olá, {{ current_user.username|e }}</span><a href="{{ url_for('main.dashboard') }}">Tarefas</a><form method="POST" action="{{ url_for('main.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Sair</button></form></div>
+</header>
+<p id="sync-status" class="sync-status" role="status" aria-live="polite">Carregando seus dados...</p>
 <nav id="nav"></nav>
 <div id="app"></div>
 </main>
@@ -56,7 +68,7 @@ const M=[
 {t:"Base sólida: Python + terminal",f:1,foco:"Fechar lacunas de Python (laços, funções, dicionários, arquivos) e ganhar fluência no terminal.",k:["Estudonauta: Python Mundos 1 e 2 (revisando o que já sabe)","Escrever 15 scripts curtos sem copiar (IMC, conversor, validador de CPF)","OverTheWire Bandit até o nível 15","Git: branch, merge, push e pull no GitHub","Terminal: permissões (chmod/chown), pipes, grep e find"],p:"Primeiro repositório no GitHub com README",c:"Cria um usuário, ajusta permissões e escreve um script que conta palavras de um arquivo, sem consultar."},
 {t:"Python intermediário + OOP + Git",f:1,foco:"Estruturar programas em funções, módulos e classes, com testes.",k:["Funções, módulos, try/except e pytest","Classes, herança e composição","Projeto: Organizador de Downloads","Git com commits pequenos e Pull Requests","Cisco NetAcad: iniciar Networking Basics"],p:"Organizador de Downloads no GitHub",c:"Explica lista vs dicionário e resolve um merge conflict simples."},
 {t:"Redes + SQL",f:2,foco:"Entender como computadores conversam e como dados são guardados: base de qualquer pentest.",k:["Concluir Cisco Networking Basics","OSI/TCP-IP, IP, DNS, subnetting básico","ip, ss, ping, dig e curl -v: entender cada campo","SQL: SELECT, JOIN, GROUP BY (SQLite/PostgreSQL)","Wireshark: capturar e ler uma requisição HTTP"],p:"Agenda de contatos em CLI com classes e banco SQLite",c:"Explica o caminho de uma requisição do navegador até o servidor."},
-{t:"Web, HTTP e APIs com FastAPI",f:2,foco:"Construir backends reais e entender HTTP por dentro.",k:["HTTP: métodos, status, headers e cookies","FastAPI: rotas, validação e SQLAlchemy","Roadmap OS: secret por ambiente + Jinja2","Cisco Introduction to Cybersecurity","Currículo v1, LinkedIn e GitHub organizados"],p:"Roadmap OS com templates Jinja2",c:"Constrói uma API com autenticação simples e testes."},
+{t:"Web, HTTP e APIs com Flask",f:2,foco:"Construir backends reais e entender HTTP por dentro.",k:["HTTP: métodos, status, headers e cookies","Flask: rotas, validação e SQLAlchemy","Roadmap OS: secret por ambiente + Jinja2","Cisco Introduction to Cybersecurity","Currículo v1, LinkedIn e GitHub organizados"],p:"Roadmap OS com templates Jinja2",c:"Constrói uma API com autenticação simples e testes."},
 {t:"OWASP Top 10 na prática",f:3,foco:"A prática ofensiva vira o centro: reconhecer e explorar falhas web em ambiente legal.",k:["TryHackMe: Pre Security e Jr Penetration Tester (parte)","PortSwigger Academy: SQL injection, XSS e access control","1 exemplo prático para cada item do OWASP Top 10","Roadmap OS: testes HTTP de autenticação e CSRF","Ler 1 write-up de segurança em inglês por semana"],p:"Diário de labs resolvidos (write-ups próprios)",c:"Explora uma SQL injection em lab e explica como corrigir."},
 {t:"Python para segurança + 1ªs candidaturas",f:3,foco:"Automatizar tarefas de segurança com Python e começar a se candidatar.",k:["Scripts: port scanner, verificador de hash, parser de logs","AWS Skill Builder: Cloud Practitioner Essentials","Mapear 20 vagas reais (dev júnior e SOC/segurança)","Começar candidaturas (5 por semana)","Roadmap OS: modelo de Roadmap e CRUD"],p:"Repositório de ferramentas de segurança em Python",c:"Escreve um scanner de portas simples e explica cada linha."},
 {t:"Portfólio: Roadmap OS completo",f:4,foco:"Transformar o projeto atual em peça central do portfólio.",k:["CRUD de roadmaps e itens com autorização por usuário","Caderno de notas privado","Testes de autorização (usuário A não acessa dados de B)","README com arquitetura e como rodar","Alembic: primeira migration"],p:"Roadmap OS v1 funcional",c:"Qualquer pessoa clona o repositório e roda o projeto seguindo o README."},
@@ -66,15 +78,79 @@ const M=[
 {t:"Candidaturas e entrevistas",f:6,foco:"Volume e feedback real: cada entrevista ensina algo.",k:["10 candidaturas por semana","Treinar entrevista: lógica, SQL, HTTP e OWASP","Networking: comunidades, eventos e LinkedIn","Revisar currículo com feedback real","Desafios de código (HackerRank/Exercism)"],p:"Planilha de candidaturas e aprendizados",c:"Participou de entrevistas técnicas reais."},
 {t:"Polimento e fechamento",f:6,foco:"Consolidar portfólio, fechar uma posição e definir o próximo ano.",k:["Atualizar README dos projetos","Testes técnicos e entrevistas finais","Definir próximo ano: OSCP, AppSec ou cloud security","Retrospectiva dos 12 meses","Concluir o técnico do Senac"],p:"Portfólio final publicado",c:"Sabe exatamente o que estudar depois."}
 ];
-const ROT=["07:30 Terminal Linux (30 min): um comando novo + prática","08:30 Teoria: Estudonauta, Cisco ou AWS (2h30)","11:00 Prática de código: Python/FastAPI (1h30)","14:00 Projeto: Roadmap OS ou portfólio (2h30)","16:30 Laboratório de segurança: TryHackMe, PortSwigger ou Bandit (1h30)","19:00 Senac EAD: matérias do técnico (1h30)","21:00 Inglês técnico + diário de estudos (30 min)"];
+const ROT=["07:30 Terminal Linux (30 min): um comando novo + prática","08:30 Teoria: Estudonauta, Cisco ou AWS (2h30)","11:00 Prática de código: Python/Flask (1h30)","14:00 Projeto: Roadmap OS ou portfólio (2h30)","16:30 Laboratório de segurança: TryHackMe, PortSwigger ou Bandit (1h30)","19:00 Senac EAD: matérias do técnico (1h30)","21:00 Inglês técnico + diário de estudos (30 min)"];
 const PM=["Secret externo (fora do código)","Migrar HTML para Jinja2","Acesso centralizado ao usuário atual","Testes HTTP de autenticação","Revisar cookies e sessão","Commit do marco de autenticação","CSRF e rate limiting","Modelo real de Roadmap e itens","CRUD com autorização","Caderno de notas","Migrations com Alembic","Deploy com HTTPS, logs e backups"];
 const CERT=[["Cisco NetAcad","Networking Basics, Intro to Cybersecurity, Ethical Hacker (cursos gratuitos, conferir catálogo)"],["AWS Skill Builder","Cloud Practitioner Essentials como base de nuvem"],["CompTIA Security+","Mais pedida em vagas corporativas e SOC"],["eJPT","Primeiro certificado prático de pentest"],["Plataformas","TryHackMe, PortSwigger Academy, OverTheWire, picoCTF, HackTheBox"]];
 const EMP=[["Mês 4","Currículo v1, LinkedIn e GitHub organizados"],["Mês 6","Início oficial das candidaturas, mesmo sem se sentir 100% pronto"],["Mês 7–8","5 a 10 candidaturas por semana + networking"],["Mês 9–10","Entrevistas técnicas e certificação"],["Mês 11–12","Intensificar até fechar uma posição"]];
-const KEY="roadmap_ti_v1";
-let S={d:{},n:{},day:{},pj:{},lab:{},gq:[],ga:{},labv:0,ms:{},ev:[],ct:{},dn:{},pin:"",salt:"",start:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)},tab="hoje",open={};
-try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const KEY={{ ("roadmap_ti_v1_user_" ~ current_user.id)|tojson }};
+const LEGACY_KEY="roadmap_ti_v1";
+const CSRF_TOKEN=document.querySelector('meta[name="csrf-token"]').content;
+const DEFAULT_STATE={d:{},n:{},day:{},pj:{},lab:{},gq:[],ga:{},labv:0,ms:{},ev:[],ct:{},dn:{},start:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+let S={...DEFAULT_STATE},tab="hoje",open={},saveTimer=null,serverReady=false,legacyPending=false,localPending=false;
+try{
+ const saved=localStorage.getItem(KEY);
+ const legacy=saved?null:localStorage.getItem(LEGACY_KEY);
+ const raw=saved||legacy;
+ if(raw){const parsed=JSON.parse(raw);if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed)){S=Object.assign({},DEFAULT_STATE,parsed);legacyPending=!!legacy;localPending=true}}
+}catch(e){}
+function normalizeState(input){
+ const clean=Object.assign({},DEFAULT_STATE,input&&typeof input==="object"&&!Array.isArray(input)?input:{});
+ for(const key of ["d","n","day","pj","lab","ga","ms","ct","dn"]){
+  if(!clean[key]||typeof clean[key]!=="object"||Array.isArray(clean[key]))clean[key]={};
+ }
+ clean.dn=Object.fromEntries(Object.entries(clean.dn).filter(([key,value])=>/^\d{4}-\d{2}-\d{2}$/.test(key)&&typeof value==="string"));
+ clean.ev=Array.isArray(clean.ev)?clean.ev.filter(e=>e&&typeof e==="object"&&!Array.isArray(e)&&/^\d{4}-\d{2}-\d{2}$/.test(e.d)&&typeof e.t==="string"&&e.t.length<=250&&typeof e.y==="string"&&e.y.length<=50):[];
+ clean.gq=Array.isArray(clean.gq)?clean.gq.filter(q=>q&&typeof q.t==="string"&&typeof q.q==="string"&&Array.isArray(q.o)&&q.o.length===4&&q.o.every(x=>typeof x==="string")&&Number.isInteger(q.a)&&q.a>=0&&q.a<4&&typeof q.e==="string"):[];
+ if(typeof clean.start!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(clean.start))clean.start=DEFAULT_STATE.start;
+ if(!Number.isInteger(clean.labv))clean.labv=0;
+ delete clean.pin;delete clean.salt;
+ return clean;
+}
+S=normalizeState(S);
 if(S.labv!==2){S.lab={};S.ga={};S.labv=2}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const STATE_KEYS=["d","n","day","pj","lab","gq","ga","labv","ms","ev","ct","dn","start"];
+function stateData(){const data={};for(const key of STATE_KEYS){if(Object.prototype.hasOwnProperty.call(S,key))data[key]=S[key]}return JSON.parse(JSON.stringify(data))}
+function setSyncStatus(message){const el=document.getElementById("sync-status");if(el)el.textContent=message}
+async function pushState(){
+ const response=await fetch("/api/state",{method:"PUT",credentials:"same-origin",headers:{"Content-Type":"application/json","X-CSRFToken":CSRF_TOKEN,"Accept":"application/json"},body:JSON.stringify(stateData())});
+ if(response.status===401){location.replace("/login");throw new Error("Sessão expirada")}
+ if(!response.ok)throw new Error("Falha ao salvar dados");
+ if(legacyPending){localStorage.removeItem(LEGACY_KEY);legacyPending=false}
+}
+function save(){
+ const data=stateData();
+ try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
+ if(!serverReady)return;
+ setSyncStatus(navigator.onLine?"Alterações pendentes...":"Offline · alterações guardadas neste dispositivo");
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(async()=>{try{await pushState();setSyncStatus("Sincronizado com sua conta")}catch(e){setSyncStatus("Não foi possível sincronizar · os dados locais foram preservados")}},450);
+}
+async function initializeApp(){
+ try{
+  const response=await fetch("/api/state",{credentials:"same-origin",headers:{"Accept":"application/json"}});
+  if(response.status===401){location.replace("/login");return}
+  if(!response.ok)throw new Error("Falha ao carregar estado");
+  const payload=await response.json();
+  if(payload.exists&&payload.state&&typeof payload.state==="object"){
+   S=normalizeState(payload.state);
+   if(S.labv!==2){S.lab={};S.ga={};S.labv=2}
+   if(legacyPending){localStorage.removeItem(LEGACY_KEY);legacyPending=false}
+  }else if(localPending){
+   await pushState();
+  }else{
+   try{localStorage.setItem(KEY,JSON.stringify(stateData()))}catch(e){}
+  }
+  localPending=false;
+  serverReady=true;
+  try{localStorage.setItem(KEY,JSON.stringify(stateData()))}catch(e){}
+  setSyncStatus("Sincronizado com sua conta");
+ }catch(e){
+  serverReady=true;
+  setSyncStatus("Sem conexão com o servidor · alterações serão sincronizadas quando a conexão voltar");
+ }
+ render();
+}
+window.addEventListener("online",async()=>{if(serverReady){try{await pushState();setSyncStatus("Sincronizado com sua conta")}catch(e){setSyncStatus("Falha ao sincronizar · tente recarregar")}}});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const mProg=i=>M[i].k.filter((_,j)=>S.d[i+"_"+j]).length;
@@ -93,7 +169,7 @@ const V={
 hoje(){const t=today(),x=S.day[t]||{},c=ROT.filter((_,i)=>x[i]).length,m=curMonth(),mo=M[m];
 const nxt=mo.k.map((s,j)=>[s,j]).filter(([s,j])=>!S.d[m+"_"+j]).slice(0,3);
 return `<div class="card"><h2>Hoje · ${t.split("-").reverse().join("/")}</h2>${bar(Math.round(c/ROT.length*100))}<p class="sub">${c}/${ROT.length} blocos · sequência: ${streak()} dia(s) com 4+ blocos</p>${ROT.map((r,i)=>chk(x[i],`tgDay(${i})`,r)).join("")}<p class="sub">Tempo livre não é obrigação: 7 a 9h de foco real rendem mais que 24h. Durma bem e faça pausas.</p></div>
-<div class="card"><h2>Mês ${m+1}: ${esc(mo.t)}</h2><p class="sub">${esc(mo.foco)}</p><div class="k">Próximas tarefas</div>${nxt.length?nxt.map(([s,j])=>chk(false,`tg('${m}_${j}')`,s)).join(""):"<p>Mês concluído! Avance para o próximo no Roadmap.</p>"}<div class="k">Data de início do roadmap</div><input type="date" value="${S.start}" onchange="setStart(this.value)"></div>
+<div class="card"><h2>Mês ${m+1}: ${esc(mo.t)}</h2><p class="sub">${esc(mo.foco)}</p><div class="k">Próximas tarefas</div>${nxt.length?nxt.map(([s,j])=>chk(false,`tg('${m}_${j}')`,s)).join(""):"<p>Mês concluído! Avance para o próximo no Roadmap.</p>"}<div class="k">Data de início do roadmap</div><input type="date" value="${esc(S.start)}" onchange="setStart(this.value)"></div>
 <div class="card"><h2>Diário do dia</h2><textarea rows="3" oninput="S.dn[today()]=this.value;save()" placeholder="O que aprendi hoje? O que travou?">${esc(S.dn[t]||"")}</textarea><div class="k">Últimos 7 dias</div><div style="display:flex;gap:6px">${last7()}</div></div>
 ${evCard(3)}`},
 roadmap(){const sm=M.map((_,i)=>mProg(i));
@@ -101,10 +177,10 @@ return `<div class="card"><h2>Progresso geral: ${total()}%</h2>${bar(total())}<d
 M.map((m,i)=>`<div class="card"><div class="mh" onclick="tgOpen(${i})"><span class="tag mono">Mês ${i+1}</span><b>${esc(m.t)}</b><span class="tag">${sm[i]}/5</span></div>${bar(sm[i]*20)}${open[i]?`<p class="sub">${esc(m.foco)}</p>${m.k.map((s,j)=>chk(S.d[i+"_"+j],`tg('${i}_${j}')`,s)).join("")}<div class="k">Projeto</div>${esc(m.p)}<div class="k">Checkpoint</div>${esc(m.c)}<div class="k">Minhas notas</div><textarea rows="3" oninput="setNote(${i},this.value)">${esc(S.n[i]||"")}</textarea>`:""}</div>`).join("")},
 projetos(){const c=PM.filter((_,i)=>S.pj[i]).length;
 return `<div class="card"><h2>Roadmap OS: marcos do projeto (${c}/${PM.length})</h2>${bar(Math.round(c/PM.length*100))}<p class="sub">Sequência vinda da sua documentação. Primeiro segurança da autenticação, depois funcionalidades de produto.</p>${PM.map((s,i)=>chk(S.pj[i],`tgPj(${i})`,s)).join("")}</div>
-<div class="card"><h2>Projetos de portfólio</h2><div class="g2"><div class="mini"><b>1 · Organizador de Downloads</b>Mês 2. Python + Git + README.</div><div class="mini"><b>2 · Roadmap OS</b>Meses 4 a 7. FastAPI, SQLAlchemy, Argon2, testes.</div><div class="mini"><b>3 · Home lab + relatório</b>Mês 8. Pentest em ambiente próprio.</div><div class="mini"><b>4 · Autoataque documentado</b>Meses 9 a 10. Construir e quebrar o Roadmap OS.</div></div></div>`},
+<div class="card"><h2>Projetos de portfólio</h2><div class="g2"><div class="mini"><b>1 · Organizador de Downloads</b>Mês 2. Python + Git + README.</div><div class="mini"><b>2 · Roadmap OS</b>Meses 4 a 7. Flask, SQLAlchemy, hash scrypt, testes.</div><div class="mini"><b>3 · Home lab + relatório</b>Mês 8. Pentest em ambiente próprio.</div><div class="mini"><b>4 · Autoataque documentado</b>Meses 9 a 10. Construir e quebrar o Roadmap OS.</div></div></div>`},
 carreira(){return `${certCard()}<div class="card"><h2>Plataformas e cursos</h2>${CERT.map(c=>`<div class="mini" style="margin-bottom:8px"><b>${c[0]}</b>${c[1]}</div>`).join("")}<p class="sub">Confira preços e catálogos atuais nos sites oficiais. Priorize prática gratuita antes de pagar exames.</p></div><div class="card"><h2>Rumo ao emprego</h2>${EMP.map(e=>`<div class="row"><span class="t mono">${e[0]}</span><span>${e[1]}</span></div>`).join("")}<p class="sub">Para pentest e SOC júnior, portfólio prático e relatórios pesam mais que certificado isolado. Pratique somente em ambientes próprios ou autorizados.</p></div>`},
-backup(){return instCard()+lockCard()+`<div class="card"><h2>Exportar / importar</h2><p class="sub">Copie o texto abaixo para guardar ou levar para outro aparelho.</p><textarea id="ex" rows="5" readonly>${esc(JSON.stringify(S))}</textarea><button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('ex').value)">copiar</button><div class="k">Importar</div><textarea id="im" rows="4" placeholder="Cole o JSON aqui"></textarea><button class="btn" onclick="imp()">importar</button><p id="msg" class="sub"></p></div>`}};
-function imp(){try{S=Object.assign(S,JSON.parse(document.getElementById("im").value));save();render()}catch(e){document.getElementById("msg").textContent="JSON inválido."}}
+backup(){return instCard()+`<div class="card"><h2>Exportar / importar</h2><p class="sub">O progresso é sincronizado com sua conta. Use a exportação como cópia de segurança.</p><textarea id="ex" rows="5" readonly>${esc(JSON.stringify(stateData()))}</textarea><button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('ex').value)">copiar</button><div class="k">Importar</div><textarea id="im" rows="4" placeholder="Cole o JSON aqui"></textarea><button class="btn" onclick="imp()">importar</button><p id="msg" class="sub"></p></div>`}};
+function imp(){const msg=document.getElementById("msg");try{const data=JSON.parse(document.getElementById("im").value);if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("invalid");S=normalizeState(Object.assign({},S,data));save();render();const result=document.getElementById("msg");if(result)result.textContent="Dados importados."}catch(e){if(msg)msg.textContent="JSON inválido."}}
 const LABQ=[
 ["Linux","Qual comando mostra o diretório atual?",["cd","pwd","ls","dir"],1,"pwd = print working directory."],
 ["Linux","O que faz chmod 600 arquivo?",["Só o dono lê e escreve","Todos podem ler","Só o dono executa","Remove o dono"],0,"6 = leitura + escrita para o dono; 0 para grupo e outros."],
@@ -120,7 +196,7 @@ const LABQ=[
 ["Redes","Para que serve o DNS?",["Criptografar tráfego","Traduzir nomes em endereços IP","Dar IP por DHCP","Filtrar pacotes"],1,"Ele resolve google.com para um IP, por exemplo."],
 ["Redes","Qual protocolo garante entrega e ordem dos dados?",["UDP","TCP","Nenhum","Ambos"],1,"TCP confirma e reordena; UDP é mais rápido, sem garantia."],
 ["Segurança","SQL Injection acontece quando:",["A senha é fraca","A entrada do usuário vira parte do comando SQL","Falta HTTPS","O servidor cai"],1,"Correção: consultas parametrizadas."],
-["Segurança","Por que usar Argon2 para guardar senhas?",["Para descriptografar depois","É lento e resistente a força bruta, sem guardar a senha","Para comprimir","Para enviar por e-mail"],1,"Hash de senha é caminho de uma via, e a lentidão é proposital."],
+["Segurança","Por que usar um algoritmo de hash de senha como scrypt?",["Para descriptografar depois","É lento e resistente a força bruta, sem guardar a senha","Para comprimir","Para enviar por e-mail"],1,"Hash de senha é caminho de uma via, e a lentidão é proposital."],
 ["Segurança","Usuário A acessa dados do usuário B mudando o ID na URL. Qual categoria do OWASP?",["Injection","Broken Access Control","Cryptographic Failures","Logging Failures"],1,"É o IDOR: falta checar se o dado pertence a quem pediu."]];
 const MS=["Terminal: crie lab/ com 3 subpastas e 5 arquivos; mova e apague alguns só com comandos","Crie um usuário de teste, deixe um arquivo em 640 e prove que outro usuário não consegue ler","Python: script que lê um arquivo de texto e conta as palavras","Bash: script que faz backup de uma pasta com a data no nome","Wireshark: capture uma requisição HTTP e identifique método, headers e status","Nmap: liste portas abertas somente na sua máquina ou VM","TryHackMe: conclua a sala Linux Fundamentals","PortSwigger: resolva 1 lab de SQL injection","Python: port scanner simples rodando só em localhost","Quebre e conserte: crie uma SQL injection em app de teste seu e corrija com consulta parametrizada"];
 const CMD=[["Navegação",[["pwd","mostra o diretório atual"],["ls -la","lista tudo, com permissões"],["cd -","volta ao diretório anterior"],["tree","árvore de pastas"]]],["Arquivos",[["touch a.txt","cria arquivo vazio"],["mkdir -p a/b","cria pastas aninhadas"],["cp -r a b","copia pasta"],["mv a b","move ou renomeia"],["rm -r pasta","apaga pasta (sem volta)"],["tail -f log","acompanha arquivo ao vivo"]]],["Busca",[["grep -rn texto .","procura texto nos arquivos"],["find . -name '*.py'","acha arquivos por nome"],["which python","qual executável será usado"]]],["Permissões",[["chmod 640 arq","dono lê/escreve, grupo lê, outros nada"],["chown user arq","troca o dono"],["id / whoami","quem sou eu e meus grupos"],["sudo comando","executa como administrador"]]],["Processos",[["ps aux","lista processos"],["kill PID","encerra processo"],["systemctl status ssh","estado de um serviço"],["journalctl -xe","logs recentes do sistema"]]],["Rede",[["ip a","interfaces e IPs"],["ss -tulpn","portas abertas e processos"],["ping -c 4 host","testa conectividade"],["dig dominio","consulta DNS"],["curl -I url","só os cabeçalhos HTTP"]]],["Pacotes (Zorin/Ubuntu)",[["sudo apt update","atualiza a lista de pacotes"],["sudo apt install pkg","instala"],["sudo apt remove pkg","remove"]]],["Git",[["git status","estado do repositório"],["git add .","prepara mudanças"],["git commit -m 'msg'","registra"],["git log --oneline","histórico resumido"],["git switch -c nome","cria e troca de branch"],["git push / git pull","envia / traz"]]],["Python (projeto)",[["python3 -m venv .venv","cria ambiente virtual"],["source .venv/bin/activate","ativa o ambiente"],["pip install pacote","instala dependência"],["python -m pytest","roda os testes"],["python -m uvicorn app.main:app --reload","sobe o servidor"]]]];
@@ -146,13 +222,6 @@ V.agenda=()=>{const L=evList(),up=L.filter(([e])=>e.d>=today()),pa=L.filter(([e]
 V.lab=()=>{const A=["Todas",...new Set(LABQ.map(q=>q[0]))],L=LABQ.map((q,i)=>[q,i]).filter(([q])=>labA==="Todas"||q[0]===labA),r=Object.keys(S.lab).length,ok=LABQ.filter((q,i)=>S.lab[i]===q[3]).length;return `<div class="card"><h2>Laboratório: teste seus conhecimentos</h2><p class="sub">Acertos: ${ok}/${r} respondidas · ${LABQ.length} questões</p>${bar(r?Math.round(ok/r*100):0)}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${A.map(a=>`<button class="tag" style="cursor:pointer;border:0;${a===labA?"background:var(--mg);color:#fff":""}" onclick="setA('${a}')">${a}</button>`).join("")}</div><button class="btn" onclick="S.lab={};S.ga={};save();render()">refazer tudo</button></div>`+L.map(([q,i])=>{const a=S.lab[i],d=a!==undefined;return `<div class="card"><span class="tag">${q[0]}</span><p><b>${esc(q[1])}</b></p>${q[2].map((o,j)=>`<button class="opt ${d?(j===q[3]?"ok":j===a?"bad":""):""}" onclick="ans(${i},${j})">${esc(o)}</button>`).join("")}${d?`<p class="sub">${a===q[3]?"✅ Correto. ":"❌ Não foi dessa vez. "}${esc(q[4])}</p>`:""}</div>`}).join("")+`<div class="card"><h2>Missões práticas</h2><p class="sub">Faça no seu Zorin, em VM ou em labs legais. Nunca teste sistemas de terceiros sem autorização.</p>${MS.map((s,i)=>chk(S.ms[i],`S.ms[${i}]=!S.ms[${i}];save();render()`,s)).join("")}</div>`};
 V.pentest=()=>`<div class="card"><h2>Ética e legalidade</h2><p class="sub">Teste só ambientes seus (VM, labs) ou com autorização por escrito. Invadir sem permissão é crime.</p></div><div class="card"><h2>Metodologia em 6 fases</h2>${FASES.map(f=>`<div class="mini" style="margin-bottom:8px"><b>${f[0]}</b>${f[1]}</div>`).join("")}</div><div class="card"><h2>OWASP Top 10 (2025)</h2>${OW.map((o,i)=>`<div class="row"><span class="t mono">A${String(i+1).padStart(2,"0")}</span><span>${o}</span></div>`).join("")}</div><div class="card"><h2>Ferramentas</h2>${FER.map(f=>`<div class="row"><span class="t">${f[0]}</span><span>${f[1]}</span></div>`).join("")}</div>`;
 V.comandos=()=>`<input class="f" placeholder="Buscar comando..." value="${esc(cq)}" oninput="cq=this.value;document.getElementById('cl').innerHTML=cmdList()"><div id="cl">${cmdList()}</div>`;
-async function hs(p){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(S.salt+p));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}
-function lockScreen(){document.getElementById("nav").innerHTML="";document.getElementById("app").innerHTML=`<div class="card"><h2>🔒 Roadmap OS</h2><p class="sub">Digite seu PIN para entrar.</p><input class="f" id="pn" type="password" autocomplete="off"><button class="btn" onclick="unlock()">entrar</button><p id="pm" class="sub"></p></div>`}
-async function unlock(){const m=document.getElementById("pm");try{if(await hs(document.getElementById("pn").value)===S.pin){unlocked=true;render()}else m.textContent="PIN incorreto."}catch(e){m.textContent="Não foi possível verificar."}}
-async function setPin(){const v=document.getElementById("np").value,m=document.getElementById("nm");if(v.length<4){m.textContent="Use pelo menos 4 caracteres.";return}try{S.salt=Math.random().toString(36).slice(2)+Date.now();S.pin=await hs(v);save();unlocked=true;render()}catch(e){m.textContent="Não foi possível definir o PIN."}}
-function rmPin(){S.pin="";save();render()}
-function lockNow(){unlocked=false;render()}
-function lockCard(){return `<div class="card"><h2>Acesso com PIN</h2>${S.pin?`<p class="sub">PIN ativo: a página pede o PIN toda vez que for aberta.</p><button class="btn" onclick="lockNow()">bloquear agora</button> <button class="btn" style="background:var(--rd)" onclick="rmPin()">remover PIN</button>`:`<input class="f" id="np" type="password" autocomplete="off" placeholder="Novo PIN (mínimo 4 caracteres)"><button class="btn" onclick="setPin()">definir PIN</button><p id="nm" class="sub"></p>`}<p class="sub">Isto é uma trava local, neste navegador: afasta olhares curiosos, mas não é autenticação real. Login com servidor, usuário e senha com Argon2 é o que o seu projeto Roadmap OS (FastAPI) está construindo.</p></div>`}
 const CL={"Cisco CCST Cybersecurity":"https://www.cisco.com/go/certifications","ISC2 CC":"https://www.isc2.org/certifications/cc","Google Cybersecurity":"https://www.coursera.org/professional-certificates/google-cybersecurity","CompTIA Network+":"https://www.comptia.org/certifications","CCNA":"https://www.cisco.com/go/certifications","CompTIA Security+":"https://www.comptia.org/certifications","eJPT":"https://ine.com","PNPT":"https://tcm-sec.com","CompTIA PenTest+":"https://www.comptia.org/certifications","CEH":"https://www.eccouncil.org","CompTIA CySA+":"https://www.comptia.org/certifications","eCPPT":"https://ine.com","OSCP":"https://www.offsec.com","AWS Cloud Practitioner":"https://aws.amazon.com/certification/","AWS Security Specialty":"https://aws.amazon.com/certification/","Microsoft SC-900":"https://learn.microsoft.com/credentials/","LPIC-1 ou Linux+":"https://www.lpi.org","PCEP/PCAP Python":"https://pythoninstitute.org","CISSP":"https://www.isc2.org/certifications/cissp"};
 const FT=[["Cibersegurança: notícias",[["The Hacker News","https://thehackernews.com","Notícias diárias de ameaças e vulnerabilidades"],["BleepingComputer","https://www.bleepingcomputer.com","Incidentes, malware e ransomware"],["Krebs on Security","https://krebsonsecurity.com","Investigações do jornalista Brian Krebs"],["Dark Reading","https://www.darkreading.com","Notícias e análises para profissionais"],["SANS ISC","https://isc.sans.edu","Diário de ameaças atuais"],["CISA","https://www.cisa.gov","Alertas oficiais do governo dos EUA"],["CERT.br","https://www.cert.br","Centro brasileiro de resposta a incidentes"]]],["Vulnerabilidades e técnicas",[["CVE","https://www.cve.org","Catálogo de identificadores de vulnerabilidades"],["NVD","https://nvd.nist.gov","Base de vulnerabilidades do NIST"],["Exploit-DB","https://www.exploit-db.com","Exploits públicos (use só em labs seus)"],["MITRE ATT&CK","https://attack.mitre.org","Táticas e técnicas de atacantes"],["OWASP","https://owasp.org","Guias de segurança de aplicações"]]],["Python",[["Python.org","https://www.python.org","Site oficial e notícias da linguagem"],["Documentação pt-BR","https://docs.python.org/pt-br/3/","Referência oficial traduzida"],["Real Python","https://realpython.com","Tutoriais aprofundados"],["PyPI","https://pypi.org","Repositório de pacotes"],["Planet Python","https://planetpython.org","Agregador de blogs da comunidade"],["Python Weekly","https://www.pythonweekly.com","Newsletter semanal"]]],["Inteligência artificial",[["Hugging Face","https://huggingface.co","Modelos, datasets e cursos"],["Anthropic News","https://www.anthropic.com/news","Novidades da Anthropic"],["The Batch","https://www.deeplearning.ai/the-batch/","Newsletter semanal de IA"],["arXiv cs.CR","https://arxiv.org/list/cs.CR/recent","Artigos recentes de segurança"],["arXiv cs.AI","https://arxiv.org/list/cs.AI/recent","Artigos recentes de IA"]]],["Desenvolvimento e tecnologia",[["Hacker News","https://news.ycombinator.com","Discussões da comunidade tech"],["GitHub Trending","https://github.com/trending","Repositórios em alta"],["TabNews","https://www.tabnews.com.br","Comunidade brasileira de tecnologia"],["Tecnoblog","https://tecnoblog.net","Notícias de tecnologia em português"],["roadmap.sh","https://roadmap.sh","Roadmaps de carreira"]]],["Podcasts e comunidades",[["Darknet Diaries","https://darknetdiaries.com","Histórias reais do mundo hacker"],["Risky Business","https://risky.biz","Notícias semanais de segurança"],["r/netsec","https://www.reddit.com/r/netsec","Comunidade de segurança da informação"],["Talk Python","https://talkpython.fm","Podcast sobre Python"]]],["Treino e provas",[["Cisco NetAcad","https://www.netacad.com","Cursos da Cisco Networking Academy"],["Cisco Skills for All","https://skillsforall.com","Cursos gratuitos da Cisco"],["AWS Skill Builder","https://skillbuilder.aws","Treinamento oficial da AWS"],["TryHackMe","https://tryhackme.com","Salas guiadas de segurança"],["HackTheBox","https://www.hackthebox.com","Máquinas e desafios"],["PortSwigger Academy","https://portswigger.net/web-security","Labs de segurança web"],["OverTheWire","https://overthewire.org/wargames/","Wargames como o Bandit"],["picoCTF","https://picoctf.org","CTF para iniciantes"],["CTFtime","https://ctftime.org","Calendário de CTFs"],["Pearson VUE","https://home.pearsonvue.com","Agendamento de provas de certificação"]]]];
 V.fontes=()=>`<p class="sub">Links externos abrem em nova aba. Escolha 3 ou 4 fontes e leia 15 minutos por dia, em vez de tentar acompanhar tudo.</p>`+FT.map(([g,l])=>`<div class="card"><h2>${g}</h2>${l.map(s=>`<div class="row"><a href="${s[1]}" target="_blank" rel="noopener noreferrer" style="min-width:150px;font-weight:600">${esc(s[0])}</a><span>${esc(s[2])}</span></div>`).join("")}</div>`).join("");
@@ -162,19 +231,19 @@ function tpl(){const k=nd||today();if(!(S.dn[k]||"").trim()){S.dn[k]="Aprendi:\n
 V.notas=()=>{const k=nd||today();return `<div class="card"><h2>Notas do dia</h2><input class="f" type="date" value="${k}" onchange="nd=this.value||null;render()"><textarea class="f" rows="12" oninput="S.dn['${k}']=this.value;save()" placeholder="Resumo do que estudou, comandos, dúvidas...">${esc(S.dn[k]||"")}</textarea><button class="btn" onclick="tpl()">usar modelo</button> <button class="btn" onclick="nd=null;render()">ir para hoje</button></div><div class="card"><h2>Todas as notas</h2><input class="f" placeholder="Buscar nas notas..." value="${esc(nq)}" oninput="nq=this.value;document.getElementById('nl').innerHTML=noteList()"><div id="nl">${noteList()}</div></div>`};
 let gt="",gn=5,gl="Intermediário",gbusy=false,gerr="";
 const TEMAS=["Linux","Python","Redes","Segurança web","Git","SQL","Criptografia","Inteligência Artificial","Bash","Cloud AWS"];
-function genCard(){return `<div class="card"><h2>Gerar novas questões</h2><p class="sub">Escolha um tema (ou digite o seu) e o Claude cria questões inéditas.</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${TEMAS.map(t=>`<button class="tag" style="cursor:pointer;border:0" onclick="document.getElementById('gt').value='${t}'">${t}</button>`).join("")}</div><input class="f" id="gt" placeholder="Tema (ex.: SQL injection, permissões Linux, listas em Python)" value="${esc(gt)}"><div style="display:flex;gap:6px"><select class="f" id="gn">${[3,5,8,10].map(n=>`<option ${n===gn?"selected":""}>${n}</option>`).join("")}</select><select class="f" id="gl">${["Iniciante","Intermediário","Avançado"].map(l=>`<option ${l===gl?"selected":""}>${l}</option>`).join("")}</select></div><button class="btn" onclick="genQ()" ${gbusy?"disabled":""}>${gbusy?"gerando...":"gerar questões"}</button><p class="sub">${esc(gerr)}</p></div>`}
-async function genQ(){const t=document.getElementById("gt").value.trim();gn=+document.getElementById("gn").value;gl=document.getElementById("gl").value;gt=t;if(!t){gerr="Escolha ou digite um tema.";render();return}gbusy=true;gerr="";render();try{const sm=typeof claude!=="undefined"?await claude.use("sample"):null;if(!sm){gerr="O gerador só funciona no link publicado dentro do Claude. Aqui use as questões prontas.";gbusy=false;render();return}const r=await sm.json(`Crie ${gn} questões de múltipla escolha em português do Brasil sobre "${t}", nível ${gl}, para quem estuda TI (desenvolvimento e cibersegurança). Responda SOMENTE um array JSON de objetos {"q":"pergunta","o":["a","b","c","d"],"a":índice da correta de 0 a 3,"e":"explicação curta"}. Varie a posição da resposta correta, use alternativas plausíveis e nada que ensine a invadir sistemas de terceiros.`);const L=(Array.isArray(r)?r:r.questoes||[]).filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o.length===4&&x.a>=0&&x.a<4);if(!L.length)throw 0;S.gq=L.map(x=>({t,q:x.q,o:x.o,a:x.a,e:x.e||""}));S.ga={};save()}catch(e){gerr=e&&e.code==="not_granted"?"Permissão negada. Recarregue a página e aceite para gerar.":"Não consegui gerar agora. Tente de novo."}gbusy=false;render()}
+function genCard(){return `<div class="card"><h2>Gerar novas questões</h2><p class="sub">Escolha um tema para solicitar questões ao gerador externo; se ele não estiver disponível, use as questões prontas.</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${TEMAS.map(t=>`<button class="tag" style="cursor:pointer;border:0" onclick="document.getElementById('gt').value='${t}'">${t}</button>`).join("")}</div><input class="f" id="gt" placeholder="Tema (ex.: SQL injection, permissões Linux, listas em Python)" value="${esc(gt)}"><div style="display:flex;gap:6px"><select class="f" id="gn">${[3,5,8,10].map(n=>`<option ${n===gn?"selected":""}>${n}</option>`).join("")}</select><select class="f" id="gl">${["Iniciante","Intermediário","Avançado"].map(l=>`<option ${l===gl?"selected":""}>${l}</option>`).join("")}</select></div><button class="btn" onclick="genQ()" ${gbusy?"disabled":""}>${gbusy?"gerando...":"gerar questões"}</button><p class="sub">${esc(gerr)}</p></div>`}
+async function genQ(){const t=document.getElementById("gt").value.trim();gn=+document.getElementById("gn").value;gl=document.getElementById("gl").value;gt=t;if(!t){gerr="Escolha ou digite um tema.";render();return}gbusy=true;gerr="";render();try{const sm=typeof claude!=="undefined"?await claude.use("sample"):null;if(!sm){gerr="O gerador externo não está disponível nesta instalação. Use as questões prontas do laboratório.";gbusy=false;render();return}const r=await sm.json(`Crie ${gn} questões de múltipla escolha em português do Brasil sobre "${t}", nível ${gl}, para quem estuda TI (desenvolvimento e cibersegurança). Responda SOMENTE um array JSON de objetos {"q":"pergunta","o":["a","b","c","d"],"a":índice da correta de 0 a 3,"e":"explicação curta"}. Varie a posição da resposta correta, use alternativas plausíveis e nada que ensine a invadir sistemas de terceiros.`);const L=(Array.isArray(r)?r:r.questoes||[]).filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o.length===4&&x.a>=0&&x.a<4);if(!L.length)throw 0;S.gq=L.map(x=>({t,q:x.q,o:x.o,a:x.a,e:x.e||""}));S.ga={};save()}catch(e){gerr=e&&e.code==="not_granted"?"Permissão negada. Recarregue a página e aceite para gerar.":"Não consegui gerar agora. Tente de novo."}gbusy=false;render()}
 function ansG(i,o){if(S.ga[i]===undefined){S.ga[i]=o;save();render()}}
 function genList(){if(!S.gq.length)return"";const ok=S.gq.filter((q,i)=>S.ga[i]===q.a).length,r=Object.keys(S.ga).length;return `<div class="card"><h2>Questões geradas: ${esc(S.gq[0].t)}</h2><p class="sub">Acertos: ${ok}/${r} · ${S.gq.length} questões</p>${bar(r?Math.round(ok/r*100):0)}<button class="btn" onclick="S.gq=[];S.ga={};save();render()">limpar geradas</button></div>`+S.gq.map((q,i)=>{const a=S.ga[i],d=a!==undefined;return `<div class="card"><span class="tag">${esc(q.t)}</span><p><b>${esc(q.q)}</b></p>${q.o.map((o,j)=>`<button class="opt ${d?(j===q.a?"ok":j===a?"bad":""):""}" onclick="ansG(${i},${j})">${esc(o)}</button>`).join("")}${d?`<p class="sub">${a===q.a?"✅ Correto. ":"❌ Não foi dessa vez. "}${esc(q.e)}</p>`:""}</div>`}).join("")}
 const _lab=V.lab;V.lab=()=>genCard()+genList()+_lab();
-let dip=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;render()});
+let dip=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;if(serverReady)render()});
 function instCard(){return `<div class="card"><h2>Instalar como app</h2>${dip?`<button class="btn" onclick="dip.prompt()">instalar</button>`:`<p class="sub">Se o botão não aparecer, use o menu do navegador: Instalar app (PC) ou Adicionar à tela inicial (celular). Precisa de https ou localhost.</p>`}</div>`}
 function go(t){tab=t;render()}
-let unlocked=false;function render(){if(S.pin&&!unlocked){lockScreen();return}const T=[["hoje","Hoje"],["roadmap","Roadmap"],["agenda","Agenda"],["notas","Notas"],["lab","Laboratório"],["pentest","Pentest"],["comandos","Comandos"],["fontes","Fontes"],["projetos","Projetos"],["carreira","Carreira"],["backup","Conta"]];
+function render(){const T=[["hoje","Hoje"],["roadmap","Roadmap"],["agenda","Agenda"],["notas","Notas"],["lab","Laboratório"],["pentest","Pentest"],["comandos","Comandos"],["fontes","Fontes"],["projetos","Projetos"],["carreira","Carreira"],["backup","Conta"]];
 document.getElementById("nav").innerHTML=T.map(([k,l])=>`<button class="${tab===k?"on":""}" onclick="go('${k}')">${l}</button>`).join("");
 document.getElementById("app").innerHTML=V[tab]()}
-render();
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+initializeApp();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("{{ url_for('main.service_worker') }}",{scope:"/"}).catch(()=>{});
 </script>
 </body>
 </html>
