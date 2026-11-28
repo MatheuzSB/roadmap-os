@@ -1,77 +1,80 @@
+**English** | [Português (BR)](README.pt-BR.md) | [Español](README.es.md)
+
 # Roadmap OS
 
-Aplicação web instalável para organizar estudos de desenvolvimento de software e cibersegurança. O frontend original foi preservado e integrado a um backend Flask com autenticação, banco de dados e armazenamento privado por usuário.
+An installable web app for organizing software development and cybersecurity studies. The original frontend was preserved and integrated with a Flask backend that provides authentication, a database and per-user private storage.
 
-## Funcionalidades
+## Features
 
-- Roadmap de 12 meses, rotina diária e acompanhamento de progresso.
-- Agenda, diário de estudos, notas, projetos e certificações.
-- Laboratório de perguntas, missões práticas, metodologia de pentest e referências.
-- Cadastro, login e logout com sessão protegida.
-- Senhas armazenadas como hash scrypt (nunca em texto puro).
-- Estado do roadmap persistido no SQLite e isolado por conta.
-- API autenticada para carregar e salvar o estado, protegida por CSRF.
-- Limite de 10 tentativas de login por endereço de origem a cada 15 minutos, com identificador do IP armazenado em hash.
-- Exportação e importação de cópia de segurança em JSON.
-- Migração automática do progresso antigo do `localStorage` para a primeira conta autenticada.
-- PWA instalável; o service worker armazena somente ícones públicos e nunca armazena páginas autenticadas ou respostas da API.
-- Gerenciamento adicional de tarefas com autorização por proprietário.
+- 12-month roadmap, daily routine and progress tracking.
+- Agenda, study journal, notes, projects and certifications.
+- Question lab, hands-on missions, pentest methodology and references.
+- Sign up, log in and log out with a protected session.
+- Passwords stored as scrypt hashes (never in plain text).
+- Roadmap state persisted in SQLite and isolated per account.
+- Authenticated API to load and save state, protected by CSRF.
+- Login rate limit of 10 attempts per origin address every 15 minutes, with the IP identifier stored as a hash.
+- Backup export and import as JSON.
+- Automatic migration of old `localStorage` progress to the first authenticated account.
+- Installable PWA; the service worker caches only public icons and never caches authenticated pages or API responses.
+- Additional task management with owner-based authorization.
 
-## Requisitos
+## Requirements
 
-- Python 3.12 ou superior.
-- pip e ambiente virtual.
-- Navegador moderno.
+- Python 3.12 or higher.
+- pip and a virtual environment.
+- A modern browser.
 
-## Executar localmente no Linux
+## Run locally on Linux
 
-Na pasta do projeto:
+From the project folder:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-# Gere uma chave e grave-a em .env (faça isso apenas uma vez).
-python -c 'import secrets; from pathlib import Path; Path(".env").write_text("SECRET_KEY="+secrets.token_urlsafe(48)+"\\nCOOKIE_SECURE=false\\nDATABASE_URL=sqlite:///roadmap.db\\n")'
 
-# Carregue as variáveis e inicie.
+# Generate a key and write it to .env (do this only once).
+python -c 'import secrets; from pathlib import Path; Path(".env").write_text("SECRET_KEY=" + secrets.token_urlsafe(48) + "\nCOOKIE_SECURE=false\nDATABASE_URL=sqlite:///roadmap.db\n")'
+
+# Load the variables and start the app.
 set -a
 source .env
 set +a
 python run.py
 ```
 
-Abra `http://127.0.0.1:5000`.
+Open `http://127.0.0.1:5000`.
 
-O banco SQLite é criado automaticamente em `instance/roadmap.db`. Essa pasta é ignorada pelo Git porque contém dados privados dos usuários.
+The SQLite database is created automatically at `instance/roadmap.db`. That folder is ignored by Git because it contains private user data.
 
-## Testes
+## Tests
 
-Com o ambiente virtual ativado:
+With the virtual environment activated:
 
 ```bash
 pytest -q
 ```
 
-Os testes cobrem autenticação, hash de senha, CRUD, isolamento de tarefas, isolamento do estado do roadmap, validação da API, limite de tentativas de login, rotas PWA e proteção CSRF.
+The tests cover authentication, password hashing, CRUD, task isolation, roadmap state isolation, API validation, login rate limiting, PWA routes and CSRF protection.
 
-## Segurança e publicação
+## Security and deployment
 
-- Não publique o servidor de desenvolvimento Flask diretamente na internet.
-- Em produção, use Gunicorn atrás de um proxy HTTPS: `gunicorn --bind 127.0.0.1:8000 run:app`.
-- Configure uma `SECRET_KEY` forte e exclusiva por ambiente. Mantenha o arquivo `.env` fora do Git e carregue-o no shell antes de iniciar o processo.
-- Configure `COOKIE_SECURE=true` somente quando o site estiver servido por HTTPS.
-- Configure `DATABASE_URL` para o banco de produção se não for usar SQLite.
-- Faça backups regulares do banco e proteja os arquivos de backup.
-- Não publique `instance/`, `.env` ou bancos de dados no GitHub.
-- O service worker não armazena `/workspace`, `/api/state`, `/login` nem qualquer resposta privada.
+- Do not expose the Flask development server directly to the internet.
+- In production, use Gunicorn behind an HTTPS proxy: `gunicorn --bind 127.0.0.1:8000 run:app`.
+- Set a strong, environment-specific `SECRET_KEY`. Keep the `.env` file out of Git and load it into the shell before starting the process.
+- Set `COOKIE_SECURE=true` only when the site is served over HTTPS.
+- Set `DATABASE_URL` to the production database if you are not using SQLite.
+- Back up the database regularly and protect the backup files.
+- Never publish `instance/`, `.env` or database files to GitHub.
+- The service worker does not cache `/workspace`, `/api/state`, `/login` or any private response.
 
-## PWA e modo offline
+## PWA and offline mode
 
-A aplicação pode ser instalada pelo navegador. O service worker mantém apenas os ícones estáticos em cache. O roadmap e a sincronização de dados dependem do servidor e de uma sessão autenticada. Se a conexão cair enquanto a tela já estiver aberta, as alterações são preservadas no armazenamento local daquele usuário e tentam sincronizar quando a conexão voltar. Não há promessa de abrir o espaço privado após fechar e recarregar o navegador sem conexão.
+The app can be installed from the browser. The service worker keeps only static icons in cache. The roadmap and data sync depend on the server and an authenticated session. If the connection drops while the screen is already open, changes are kept in that user's local storage and sync again when the connection returns. There is no guarantee that the private workspace will open offline after the browser is closed and reloaded.
 
-## Estrutura
+## Project structure
 
 ```text
 app/
@@ -91,17 +94,17 @@ app/
     roadmap.html
 tests/
   test_app.py
-instance/             # criado em execução; não versionar
+instance/             # created at runtime; do not commit
 run.py
 requirements.txt
 ```
 
-## Dados e privacidade
+## Data and privacy
 
-Cada conta possui uma linha própria em `user_states`, identificada por `user_id`. A API aceita somente os campos de estado utilizados pelo roadmap e limita o corpo de cada atualização. O progresso de uma conta não é retornado para outra conta.
+Each account has its own row in `user_states`, identified by `user_id`. The API accepts only the state fields used by the roadmap and limits the size of each update. One account's progress is never returned to another account.
 
-O armazenamento local é usado como cópia temporária por usuário e como suporte a uma interrupção de conexão. O banco de dados do servidor é a fonte principal quando está disponível.
+Local storage is used as a temporary per-user copy and as support during a connection interruption. The server database is the primary source when available.
 
-## Observação sobre geração de questões
+## Note on question generation
 
-O gerador dinâmico original dependia de uma API disponível apenas no ambiente Claude. Essa integração externa não faz parte desta instalação; as questões e os laboratórios já presentes continuam disponíveis.
+The original dynamic question generator relied on an API available only inside the Claude environment. That external integration is not part of this installation; the questions and labs already included remain available.

@@ -1,0 +1,110 @@
+[English](README.md) | **Português (BR)** | [Español](README.es.md)
+
+# Roadmap OS
+
+Aplicação web instalável para organizar estudos de desenvolvimento de software e cibersegurança. O frontend original foi preservado e integrado a um backend Flask com autenticação, banco de dados e armazenamento privado por usuário.
+
+## Funcionalidades
+
+- Roadmap de 12 meses, rotina diária e acompanhamento de progresso.
+- Agenda, diário de estudos, notas, projetos e certificações.
+- Laboratório de perguntas, missões práticas, metodologia de pentest e referências.
+- Cadastro, login e logout com sessão protegida.
+- Senhas armazenadas como hash scrypt (nunca em texto puro).
+- Estado do roadmap persistido no SQLite e isolado por conta.
+- API autenticada para carregar e salvar o estado, protegida por CSRF.
+- Limite de 10 tentativas de login por endereço de origem a cada 15 minutos, com identificador do IP armazenado em hash.
+- Exportação e importação de cópia de segurança em JSON.
+- Migração automática do progresso antigo do `localStorage` para a primeira conta autenticada.
+- PWA instalável; o service worker armazena somente ícones públicos e nunca armazena páginas autenticadas ou respostas da API.
+- Gerenciamento adicional de tarefas com autorização por proprietário.
+
+## Requisitos
+
+- Python 3.12 ou superior.
+- pip e ambiente virtual.
+- Navegador moderno.
+
+## Executar localmente no Linux
+
+Na pasta do projeto:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+
+# Gere uma chave e grave-a em .env (faça isso apenas uma vez).
+python -c 'import secrets; from pathlib import Path; Path(".env").write_text("SECRET_KEY=" + secrets.token_urlsafe(48) + "\nCOOKIE_SECURE=false\nDATABASE_URL=sqlite:///roadmap.db\n")'
+
+# Carregue as variáveis e inicie.
+set -a
+source .env
+set +a
+python run.py
+```
+
+Abra `http://127.0.0.1:5000`.
+
+O banco SQLite é criado automaticamente em `instance/roadmap.db`. Essa pasta é ignorada pelo Git porque contém dados privados dos usuários.
+
+## Testes
+
+Com o ambiente virtual ativado:
+
+```bash
+pytest -q
+```
+
+Os testes cobrem autenticação, hash de senha, CRUD, isolamento de tarefas, isolamento do estado do roadmap, validação da API, limite de tentativas de login, rotas PWA e proteção CSRF.
+
+## Segurança e publicação
+
+- Não publique o servidor de desenvolvimento Flask diretamente na internet.
+- Em produção, use Gunicorn atrás de um proxy HTTPS: `gunicorn --bind 127.0.0.1:8000 run:app`.
+- Configure uma `SECRET_KEY` forte e exclusiva por ambiente. Mantenha o arquivo `.env` fora do Git e carregue-o no shell antes de iniciar o processo.
+- Configure `COOKIE_SECURE=true` somente quando o site estiver servido por HTTPS.
+- Configure `DATABASE_URL` para o banco de produção se não for usar SQLite.
+- Faça backups regulares do banco e proteja os arquivos de backup.
+- Não publique `instance/`, `.env` ou bancos de dados no GitHub.
+- O service worker não armazena `/workspace`, `/api/state`, `/login` nem qualquer resposta privada.
+
+## PWA e modo offline
+
+A aplicação pode ser instalada pelo navegador. O service worker mantém apenas os ícones estáticos em cache. O roadmap e a sincronização de dados dependem do servidor e de uma sessão autenticada. Se a conexão cair enquanto a tela já estiver aberta, as alterações são preservadas no armazenamento local daquele usuário e tentam sincronizar quando a conexão voltar. Não há promessa de abrir o espaço privado após fechar e recarregar o navegador sem conexão.
+
+## Estrutura
+
+```text
+app/
+  __init__.py
+  models.py
+  routes.py
+  static/
+    icon-192.png
+    icon-512.png
+    manifest.webmanifest
+    sw.js
+  templates/
+    dashboard.html
+    edit_task.html
+    login.html
+    register.html
+    roadmap.html
+tests/
+  test_app.py
+instance/             # criado em execução; não versionar
+run.py
+requirements.txt
+```
+
+## Dados e privacidade
+
+Cada conta possui uma linha própria em `user_states`, identificada por `user_id`. A API aceita somente os campos de estado utilizados pelo roadmap e limita o corpo de cada atualização. O progresso de uma conta não é retornado para outra conta.
+
+O armazenamento local é usado como cópia temporária por usuário e como suporte a uma interrupção de conexão. O banco de dados do servidor é a fonte principal quando está disponível.
+
+## Observação sobre geração de questões
+
+O gerador dinâmico original dependia de uma API disponível apenas no ambiente Claude. Essa integração externa não faz parte desta instalação; as questões e os laboratórios já presentes continuam disponíveis.
