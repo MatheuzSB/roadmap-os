@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cadastro | Roadmap OS</title>
+</head>
+<body>
+    <h1>Roadmap OS</h1>
+    <h2>Criar conta</h2>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label>Nome de usuário</label>
+        <input type="text" name="username" maxlength="80" required>
+
+        <label>E-mail</label>
+        <input type="email" name="email" required>
+
+        <label>Senha (mínimo 12 caracteres)</label>
+        <input type="password" name="password" minlength="12" required>
+
+        <label>Confirme sua senha</label>
+        <input type="password" name="confirmation" minlength="12" required>
+
+        <button type="submit">Cadastrar</button>
+    </form>
+
+    <p>Já tem conta? <a href="{{ url_for('main.login') }}">Entrar</a></p>
+</body>
+</html>

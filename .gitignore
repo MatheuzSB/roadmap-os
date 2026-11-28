@@ -28,3 +28,7 @@ Thumbs.db
 *.log
 *.bak
 *.tmp
+
+# Banco de dados e arquivos locais
+instance/
+.env
