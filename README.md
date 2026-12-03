@@ -4,6 +4,12 @@
 
 An installable web app for organizing software development and cybersecurity studies. The original frontend was preserved and integrated with a Flask backend that provides authentication, a database and per-user private storage.
 
+## Live demo
+
+**https://matheuzsb.pythonanywhere.com**
+
+> This is a demo environment on a free hosting plan, so it may be temporarily unavailable. Registration is open to anyone: do not use a real password or personal data.
+
 ## Screenshots
 
 > The interface is currently in Portuguese.
@@ -34,12 +40,14 @@ An installable web app for organizing software development and cybersecurity stu
 
 ## Tech stack
 
-- **Backend:** Python and Flask.
-- **Database:** SQLite by default; the database is configurable through `DATABASE_URL`.
+- **Backend:** Python and Flask 3.
+- **Authentication and sessions:** Flask-Login, with password hashing through Werkzeug (scrypt).
+- **Forms and CSRF protection:** Flask-WTF (`CSRFProtect`), with email-validator for e-mail validation.
+- **Database:** SQLite through Flask-SQLAlchemy (SQLAlchemy 2); configurable through `DATABASE_URL`.
 - **Frontend:** HTML, CSS and JavaScript, served as Flask templates and static files.
 - **PWA:** web app manifest and service worker.
 - **Tests:** pytest.
-- **Production server (documented):** Gunicorn behind an HTTPS proxy.
+- **Hosting:** the live demo runs on PythonAnywhere (WSGI); Gunicorn behind an HTTPS proxy is documented for self-hosting.
 
 ## Technical decisions
 
@@ -47,9 +55,10 @@ An installable web app for organizing software development and cybersecurity stu
 - **Per-account data isolation.** Each account has its own row in `user_states`, identified by `user_id`, and one account's progress is never returned to another.
 - **CSRF protection on the authenticated API.** The state API only accepts requests that carry a valid token.
 - **Restricted API input.** The API accepts only the state fields the roadmap uses and limits the size of each update.
+- **Hardened cookies.** Session and remember-me cookies are `HttpOnly` and `SameSite=Lax`, the `Secure` flag is controlled by `COOKIE_SECURE`, and sessions last 12 hours.
 - **Login rate limiting with hashed IPs.** Brute-force attempts are slowed down, and the raw IP address is not stored.
 - **Service worker that never caches private data.** Only public icons are cached, so authenticated pages and API responses cannot be served from cache to the wrong person.
-- **Secrets outside the code.** `SECRET_KEY` comes from the environment, `.env` is ignored by Git and `.env.example` documents the variables.
+- **Secrets outside the code.** `SECRET_KEY` comes from the environment (the app refuses to start without it), `.env` is ignored by Git and `.env.example` documents the variables.
 - **Local copy for connection drops.** Changes made offline are kept in the user's local storage and synced when the connection returns; the server database remains the primary source.
 
 ## Requirements
@@ -102,6 +111,7 @@ The tests cover authentication, password hashing, CRUD, task isolation, roadmap 
 - Back up the database regularly and protect the backup files.
 - Never publish `instance/`, `.env` or database files to GitHub.
 - The service worker does not cache `/workspace`, `/api/state`, `/login` or any private response.
+- The live demo runs on PythonAnywhere with `SECRET_KEY` and `COOKIE_SECURE=true` loaded from an untracked `.env` file.
 
 ## PWA and offline mode
 

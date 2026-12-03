@@ -4,6 +4,12 @@
 
 Aplicação web instalável para organizar estudos de desenvolvimento de software e cibersegurança. O frontend original foi preservado e integrado a um backend Flask com autenticação, banco de dados e armazenamento privado por usuário.
 
+## Demonstração online
+
+**https://matheuzsb.pythonanywhere.com**
+
+> Este é um ambiente de demonstração em um plano gratuito de hospedagem, então pode ficar temporariamente indisponível. O cadastro é aberto a qualquer pessoa: não use uma senha real nem dados pessoais.
+
 ## Capturas de tela
 
 <p>
@@ -32,12 +38,14 @@ Aplicação web instalável para organizar estudos de desenvolvimento de softwar
 
 ## Tecnologias
 
-- **Backend:** Python e Flask.
-- **Banco de dados:** SQLite por padrão; o banco é configurável por `DATABASE_URL`.
+- **Backend:** Python e Flask 3.
+- **Autenticação e sessões:** Flask-Login, com hash de senha pelo Werkzeug (scrypt).
+- **Formulários e proteção CSRF:** Flask-WTF (`CSRFProtect`), com email-validator para validar e-mails.
+- **Banco de dados:** SQLite por meio do Flask-SQLAlchemy (SQLAlchemy 2); configurável por `DATABASE_URL`.
 - **Frontend:** HTML, CSS e JavaScript, servidos como templates e arquivos estáticos do Flask.
 - **PWA:** web app manifest e service worker.
 - **Testes:** pytest.
-- **Servidor de produção (documentado):** Gunicorn atrás de um proxy HTTPS.
+- **Hospedagem:** a demonstração online roda no PythonAnywhere (WSGI); Gunicorn atrás de um proxy HTTPS está documentado para hospedagem própria.
 
 ## Decisões técnicas
 
@@ -45,9 +53,10 @@ Aplicação web instalável para organizar estudos de desenvolvimento de softwar
 - **Isolamento de dados por conta.** Cada conta tem sua própria linha em `user_states`, identificada por `user_id`, e o progresso de uma conta nunca é retornado para outra.
 - **Proteção CSRF na API autenticada.** A API de estado só aceita requisições com um token válido.
 - **Entrada da API restrita.** A API aceita apenas os campos de estado usados pelo roadmap e limita o tamanho de cada atualização.
+- **Cookies reforçados.** Os cookies de sessão e de "lembrar de mim" são `HttpOnly` e `SameSite=Lax`, a flag `Secure` é controlada por `COOKIE_SECURE`, e as sessões duram 12 horas.
 - **Limite de tentativas de login com IP em hash.** Tentativas de força bruta são desaceleradas, e o endereço IP original não é armazenado.
 - **Service worker que nunca guarda dados privados.** Só os ícones públicos entram no cache, então páginas autenticadas e respostas da API não podem ser servidas do cache para a pessoa errada.
-- **Segredos fora do código.** `SECRET_KEY` vem do ambiente, o `.env` é ignorado pelo Git e o `.env.example` documenta as variáveis.
+- **Segredos fora do código.** `SECRET_KEY` vem do ambiente (o app se recusa a iniciar sem ela), o `.env` é ignorado pelo Git e o `.env.example` documenta as variáveis.
 - **Cópia local para quedas de conexão.** Alterações feitas offline ficam no armazenamento local do usuário e sincronizam quando a conexão volta; o banco do servidor continua sendo a fonte principal.
 
 ## Requisitos
@@ -100,6 +109,7 @@ Os testes cobrem autenticação, hash de senha, CRUD, isolamento de tarefas, iso
 - Faça backups regulares do banco e proteja os arquivos de backup.
 - Não publique `instance/`, `.env` ou bancos de dados no GitHub.
 - O service worker não armazena `/workspace`, `/api/state`, `/login` nem qualquer resposta privada.
+- A demonstração online roda no PythonAnywhere, com `SECRET_KEY` e `COOKIE_SECURE=true` carregados de um arquivo `.env` fora do Git.
 
 ## PWA e modo offline
 
